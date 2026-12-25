@@ -17,7 +17,7 @@ export default function App() {
 
   const load = () => {
     setFailed(false)
-    (window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('/data.json').then((r) => (r.ok ? r.json() : Promise.reject()))).then((d) => setData(prepare(d))).catch(() => setFailed(true))
+    ;(window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('/data.json').then((r) => (r.ok ? r.json() : Promise.reject()))).then((d) => setData(prepare(d))).catch(() => setFailed(true))
   }
   useEffect(load, [])
   useEffect(() => setLimit(PAGE), [deferred, ministry, area])
