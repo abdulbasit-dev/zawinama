@@ -17,7 +17,7 @@ export default function App() {
 
   const load = () => {
     setFailed(false)
-    fetch('/data.json').then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => setData(prepare(d))).catch(() => setFailed(true))
+    (window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('/data.json').then((r) => (r.ok ? r.json() : Promise.reject()))).then((d) => setData(prepare(d))).catch(() => setFailed(true))
   }
   useEffect(load, [])
   useEffect(() => setLimit(PAGE), [deferred, ministry, area])
@@ -34,7 +34,7 @@ export default function App() {
       <header>
         <Fields pulse={hits ? hits.length + 1 : 0} />
         <div className="title">
-          <h1>زەویم</h1>
+          <h1>زەوینامە</h1>
           <p>ناوەکەت بنووسە و بزانە لە لیستی زەویدا هەیت</p>
         </div>
       </header>
@@ -73,7 +73,8 @@ export default function App() {
 
         <footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
-          <p>لیستی وەزارەتی ناوخۆ هێشتا زیاد نەکراوە. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
+          <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکاندا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
+          <p className="dev">گەشەپێدەر: <a href="https://basit.dev" target="_blank" rel="noopener">basit.dev</a></p>
         </footer>
       </main>
     </>

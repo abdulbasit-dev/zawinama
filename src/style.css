@@ -45,3 +45,4 @@ ul{list-style:none;display:grid;gap:10px}
 .again{display:block;margin:16px auto}
 footer{margin-top:34px;border-top:2px dashed #bcd0c2;padding-top:14px;font-size:.85rem;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dev{margin-top:10px;text-align:center}.dev a{color:var(--deep);font-weight:700;direction:ltr;unicode-bidi:isolate}
