@@ -1,0 +1,1 @@
+{"redirects":[{"source":"/:path*","has":[{"type":"host","value":"zawim.basit.dev"}],"destination":"https://zawinama.basit.dev/:path*","permanent":false}]}
