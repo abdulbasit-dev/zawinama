@@ -46,6 +46,10 @@ export default function App() {
             <option value="">هەموو وەزارەتەکان</option>
             {data?.ministries.map((m, i) => <option key={m} value={i}>{m}</option>)}
           </select>
+          <select className="area-select" value={area} onChange={(e) => setArea(e.target.value === '' ? '' : Number(e.target.value))} aria-label="کەرت">
+            <option value="">هەموو کەرتەکان</option>
+            {data?.areas.map((a, i) => <option key={a} value={i}>{a} ({areaCounts[i].toLocaleString('en')})</option>)}
+          </select>
           <div className="areas" role="group" aria-label="کەرت">
             {data?.areas.map((a, i) => (
               <button key={a} aria-pressed={area === i} style={{ '--c': COLORS[i % COLORS.length] }} onClick={() => setArea(area === i ? '' : i)}>

@@ -1,1 +1,1 @@
-{"redirects":[{"source":"/:path*","has":[{"type":"host","value":"zawim.basit.dev"}],"destination":"https://zawinama.basit.dev/:path*","permanent":false}]}
+{"redirects": [{"source": "/:path*", "has": [{"type": "host", "value": "zawim.basit.dev"}], "destination": "https://zawinama.basit.dev/:path*", "permanent": false}], "headers": [{"source": "/data.json", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}]}
