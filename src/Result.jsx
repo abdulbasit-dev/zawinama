@@ -5,7 +5,7 @@ export default function Result({ person, ministry, area, index }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const color = COLORS[person.s % COLORS.length]
-  const target = person.plot % 35
+  // const target = person.plot % 35 // used by the plot diagram below
 
   const copy = async () => {
     const text = `${person.name}\n${ministry}\nکەرت: ${area}\nژمارەی زەوی: ${person.plot}\nزنجیرە: ${person.serial}`
@@ -25,10 +25,12 @@ export default function Result({ person, ministry, area, index }) {
       </button>
       <div className="more" inert={!open}>
         <div>
+          {/* Plot diagram hidden until real plot maps are available.
           <div className="plan" aria-hidden="true">
             {Array.from({ length: 35 }, (_, i) => <i key={i} className={i === target ? 'mine' : ''} style={{ '--d': `${i * 14}ms` }} />)}
           </div>
           <p className="hint">وێنەکە هێماییە، شوێنی ڕاستەقینەی زەوییەکە نییە.</p>
+          */}
           <div className="meta">
             <span>زنجیرە {person.serial}</span>
             <button onClick={copy}>{copied ? 'کۆپی کرا' : 'کۆپیکردنی زانیارییەکان'}</button>
