@@ -59,3 +59,4 @@ header{height:clamp(320px,44vh,420px)}.title{bottom:64px}
 .areas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:10px}
 .areas button{padding-inline:10px;gap:6px}
 }
+.visitors{width:fit-content;margin:16px auto 0;padding:4px 14px;border:2px dashed #bcd0c2;border-radius:99px}.visitors b{color:var(--deep)}

@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import Fields from './Fields.jsx'
 import Result from './Result.jsx'
+import Visitors from './Visitors.jsx'
 import { COLORS } from './colors.js'
 import { prepare, search } from './search.js'
 
@@ -78,6 +79,7 @@ export default function App() {
         <footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
           <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکاندا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
+          <Visitors />
           <a className="dev" href="https://basit.dev" target="_blank" rel="noopener">
             <span className="mark" aria-hidden="true"><i /><i /><i /><i /></span>
             <span>گەشەپێدەر</span>
