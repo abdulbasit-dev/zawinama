@@ -36,7 +36,7 @@ export default function App() {
         <Fields pulse={hits ? hits.length + 1 : 0} />
         <div className="title">
           <h1>زەوینامە</h1>
-          <p>ناوەکەت بنووسە و بزانە لە لیستی زەویدا هەیت</p>
+          <p>ناوەکەت بنووسە و بزانە لە لیستی زەوی فەرمانبەراندا هەیت</p>
         </div>
       </header>
 
@@ -79,6 +79,8 @@ export default function App() {
         <footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
           <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکاندا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
+          <h2 className="about">زەوینامە (<span dir="ltr">Zawinama</span>): لیستی زەوی فەرمانبەران</h2>
+          <p>دروستکراوە لەلایەن <a href="https://basit.dev" rel="author"><bdi>Abdulbasit Salah</bdi></a></p>
           <Visitors />
           <a className="dev" href="https://basit.dev" target="_blank" rel="noopener">
             <span className="mark" aria-hidden="true"><i /><i /><i /><i /></span>
