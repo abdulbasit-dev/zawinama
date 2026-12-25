@@ -1,5 +1,9 @@
 # زەوینامە (Zawinama)
 
+![زەوینامە](docs/mockup.png)
+
+**Live:** https://zawinama.basit.dev
+
 Unofficial Central Kurdish search for Erbil employee land-allocation lists. React + Vite, fully client-side.
 
 ```bash
