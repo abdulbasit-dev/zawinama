@@ -74,7 +74,11 @@ export default function App() {
         <footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
           <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکاندا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
-          <p className="dev">گەشەپێدەر: <a href="https://basit.dev" target="_blank" rel="noopener">basit.dev</a></p>
+          <a className="dev" href="https://basit.dev" target="_blank" rel="noopener">
+            <span className="mark" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span>گەشەپێدەر</span>
+            <b dir="ltr">basit.dev</b>
+          </a>
         </footer>
       </main>
     </>
