@@ -62,3 +62,11 @@ header{height:clamp(320px,44vh,420px)}.title{bottom:64px}
 .visitors{width:fit-content;margin:16px auto 0;padding:4px 14px;border:2px dashed #bcd0c2;border-radius:99px}.visitors b{color:var(--deep)}
 .about{margin:16px 0 0;font-size:1rem;color:var(--deep)}footer a{color:inherit}footer a.dev{color:#fff}
 .note{margin:16px 0 0;padding:12px 16px;border:2px solid var(--sun);border-radius:14px;background:#fff6e0;color:var(--deep);font-size:.92rem;line-height:1.9}
+/* suggestions */
+.suggest{margin-top:44px;background:var(--deep);color:#fff;border-radius:26px;padding:26px 18px 14px;display:grid;gap:12px}.suggest h2{font-family:"Noto Kufi Arabic",Vazirmatn,sans-serif;font-size:1.8rem;line-height:1.5}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block:4px}.plots label{position:relative}.plots input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.plots span{display:grid;place-items:center;text-align:center;min-height:62px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--c) 26%,var(--deep));font-weight:700;line-height:1.4;pointer-events:none;transition:background .2s,color .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.plots input:checked+span{background:var(--c);color:var(--ink);transform:scale(1.03);box-shadow:0 0 0 3px var(--deep),0 0 0 5px #fff}.plots input:focus-visible+span{outline:3px solid #fff;outline-offset:7px}
+.suggest textarea{font:inherit;width:100%;border:2px solid #d8e4dc;border-radius:12px;padding:12px 14px;background:#f8fbf6;min-height:130px;resize:vertical}.suggest textarea,.suggest>input{color:var(--ink);font-size:1.05rem;margin:0}.suggest ::placeholder{color:var(--mute);opacity:1}.suggest [aria-invalid=true]{border-color:#e4694a;box-shadow:0 0 0 3px #e4694a}
+.suggest .send{display:grid;grid-template-columns:1fr 1fr;gap:8px}.suggest .send button{min-height:54px;border-radius:12px;font-weight:700;border:2px solid #fff;background:none;color:#fff}.suggest .send button:first-child{background:#fff;color:var(--deep)}.suggest [data-status]{min-height:1.7em}
+@media(min-width:640px){.suggest{padding:34px 34px 18px}.plots{grid-template-columns:repeat(4,1fr)}}
