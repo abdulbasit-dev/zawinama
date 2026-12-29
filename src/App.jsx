@@ -1,7 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import Fields from './Fields.jsx'
 import Result from './Result.jsx'
-import Suggest from './Suggest.jsx'
 import Visitors from './Visitors.jsx'
 import { COLORS } from './colors.js'
 import { prepare, search } from './search.js'
@@ -81,7 +80,7 @@ export default function App() {
         </ul>
         {hits && limit < hits.length && <button className="again" onClick={() => setLimit(limit + PAGE)}>ناوی زیاتر پیشان بدە</button>}
 
-        <Suggest />
+        <a className="tell" href="/suggest"><span>هەڵەیەکت بینی یان پێشنیارت هەیە؟</span><b>بۆم بنووسە</b></a>
 
         <footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
