@@ -66,6 +66,14 @@ export default function MapView({ data, nav }) {
       // Open on the plots themselves, not on the empty margins of the drawing.
       const home = L.latLngBounds([...d.plots.values()].map((s) => at(s.c))).pad(0.04)
       m.fitBounds(home)
+      // A wide drawing on an upright phone would be a thin strip, so zoom until it fills the height,
+      // centred sideways on a plot from the middle of the list.
+      const { x, y } = m.getSize()
+      if (y > x) {
+        const spots = [...d.plots.entries()].sort((a, b) => a[0] - b[0])
+        const zoom = Math.min(m.getBoundsZoom(home, true), m.getZoom() + 2)
+        m.setView([home.getCenter().lat, at(spots[spots.length >> 1][1].c).lng], zoom, { animate: false })
+      }
       const whole = L.control({ position: 'topright' })
       whole.onAdd = () => {
         const b = L.DomUtil.create('button', 'leaflet-bar whole')

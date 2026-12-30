@@ -116,7 +116,7 @@ header.slim>.nav{position:static;width:100%}
 .who .warn,.sheet .warn{color:#b3261e;font-size:.8rem;font-weight:700}
 .sheet .warn{margin-top:8px}
 .sheet .who .owner{display:grid}.sheet .who .owner+.owner{margin-top:6px;padding-top:6px;border-top:1px dashed #d8e4dc}
-@media(max-width:639px){header:not(.slim){height:272px}}
+@media(max-width:639px){header.home{height:254px}.home h1{font-size:clamp(3rem,15vw,4.2rem)}.home .title{bottom:46px}.home .title p{font-size:1rem}}
 .reset{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border:2px solid var(--deep);border-radius:12px;background:#fff;color:var(--deep);font:inherit;font-weight:700}.reset:active{background:var(--paper)}.reset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .picker>div{gap:6px;scrollbar-width:none}.picker>div::-webkit-scrollbar{display:none}
 .picker span{width:auto}.picker button{padding:4px 14px;white-space:nowrap}
@@ -141,3 +141,15 @@ header.slim>.nav{position:static;width:100%}
 @media(max-width:639px){.plots span{font-size:.88rem}}
 @media(min-width:640px){.suggest{padding:28px 28px 12px}.plots{display:flex;flex-wrap:wrap}}
 .sheet:empty{display:none}
+header.home{transition:height .3s ease}header.home.compact{height:104px}
+.home.compact .title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.home.compact+main .panel{margin-top:-28px}
+.searchrow{display:flex;gap:8px}.searchrow input{flex:1;min-width:0;margin:0;font-size:1.05rem}
+.filterbtn{display:flex;flex:none;align-items:center;gap:6px;padding:0 14px;border:2px solid var(--deep);border-radius:12px;background:#fff;color:var(--deep);font-weight:700}
+.filterbtn[aria-expanded=true]{background:var(--deep);color:#fff}
+.filterbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.filterbtn b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:var(--sun);color:var(--ink);font-size:.8rem}
+#filters:not([hidden]){margin-top:10px}
+.waiting{display:grid;gap:10px}.waiting i{height:96px;border-radius:16px;background:linear-gradient(100deg,#fff 30%,#e2ede5 50%,#fff 70%) 0 0/300% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+ul.stale{opacity:.55;transition:opacity .2s .2s}

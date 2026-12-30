@@ -25,6 +25,7 @@ export default function Home({ data, failed, load, nav, go }) {
   const [busy, setBusy] = useState(false)
   const [lost, setLost] = useState(false)
   const [again, setAgain] = useState(0)
+  const [filters, setFilters] = useState(() => saved().ministry !== undefined && (saved().ministry !== '' || saved().area !== ''))
   const request = { query: query.trim(), ministry: ministry === '' ? '' : Number(ministry), area, city }
   const asked = request.query.length >= 2 || /^[0-9٠-٩۰-۹]+$/.test(request.query) || ministry !== '' || area !== ''
 
@@ -60,11 +61,14 @@ export default function Home({ data, failed, load, nav, go }) {
   // The areas, and the number of names, of the chosen governorate.
   const shown = data ? data.areas.map((a, i) => [a, i]).filter(([, i]) => city === '' || data.cities[i] === city) : []
   const total = shown.reduce((n, [, i]) => n + areaCounts[i], 0)
+  const active = (ministry !== '') + (area !== '')
+  // Once someone is searching, the big title steps aside so the results sit higher.
+  const compact = query.trim() !== '' || active > 0
   const chooseCity = (c) => { setCity(c); if (area !== '' && c !== '' && data?.cities[area] !== c) setArea('') }
 
   return (
     <>
-      <header>
+      <header className={compact ? 'home compact' : 'home'}>
         <Fields pulse={found ? found.total + 1 : 0} />
         {nav}
         <div className="title">
@@ -78,21 +82,30 @@ export default function Home({ data, failed, load, nav, go }) {
           <div className="cities" role="group" aria-label="پارێزگا">
             {CITIES.map(([c, label]) => <button type="button" key={label} aria-pressed={city === c} onClick={() => chooseCity(c)}>{label}</button>)}
           </div>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ناوی سیانی، یان ژمارەی زنجیرە" aria-label="گەڕان بە ناو" autoComplete="off" enterKeyHint="search" />
-          <select value={ministry} onChange={(e) => setMinistry(e.target.value)} aria-label="وەزارەت">
-            <option value="">هەموو وەزارەتەکان</option>
-            {data?.ministries.map((m, i) => <option key={m} value={i}>{m}</option>)}
-          </select>
-          <select className="area-select" value={area} onChange={(e) => setArea(e.target.value === '' ? '' : Number(e.target.value))} aria-label="کەرت">
-            <option value="">هەموو کەرتەکان</option>
-            {shown.map(([a, i]) => <option key={a} value={i}>{a} ({areaCounts[i].toLocaleString('en')})</option>)}
-          </select>
-          <div className="areas" role="group" aria-label="کەرت">
-            {shown.map(([a, i]) => (
-              <button key={a} aria-pressed={area === i} style={{ '--c': COLORS[i % COLORS.length] }} onClick={() => setArea(area === i ? '' : i)}>
-                {a}<small>{areaCounts[i].toLocaleString('en')}</small>
-              </button>
-            ))}
+          <div className="searchrow">
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ناو یان ژمارەی زنجیرە" aria-label="گەڕان بە ناو" autoComplete="off" enterKeyHint="search" />
+            <button type="button" className="filterbtn" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              فلتەر
+              {active > 0 && <b>{active}</b>}
+            </button>
+          </div>
+          <div id="filters" hidden={!filters}>
+            <select value={ministry} onChange={(e) => setMinistry(e.target.value)} aria-label="وەزارەت">
+              <option value="">هەموو وەزارەتەکان</option>
+              {data?.ministries.map((m, i) => <option key={m} value={i}>{m}</option>)}
+            </select>
+            <select className="area-select" value={area} onChange={(e) => setArea(e.target.value === '' ? '' : Number(e.target.value))} aria-label="کەرت">
+              <option value="">هەموو کەرتەکان</option>
+              {shown.map(([a, i]) => <option key={a} value={i}>{a} ({areaCounts[i].toLocaleString('en')})</option>)}
+            </select>
+            <div className="areas" role="group" aria-label="کەرت">
+              {shown.map(([a, i]) => (
+                <button key={a} aria-pressed={area === i} style={{ '--c': COLORS[i % COLORS.length] }} onClick={() => setArea(area === i ? '' : i)}>
+                  {a}<small>{areaCounts[i].toLocaleString('en')}</small>
+                </button>
+              ))}
+            </div>
           </div>
           {(query || ministry !== '' || area !== '' || city !== '') && (
             <button type="button" className="reset" onClick={() => { setQuery(''); setMinistry(''); setArea(''); setCity('') }}>
@@ -112,7 +125,10 @@ export default function Home({ data, failed, load, nav, go }) {
         </p>
         {(failed || lost) && <button className="again" onClick={failed ? load : () => setAgain((n) => n + 1)}>دووبارە هەوڵبدەرەوە</button>}
 
-        <ul>
+        {busy && !found && (
+          <div className="waiting" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} />)}</div>
+        )}
+        <ul className={busy && found ? 'stale' : undefined}>
           {data && hits?.map((p, i) => (
             <Result key={`${p.l}-${p.s}-${p.serial}-${p.plot}`} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
           ))}
