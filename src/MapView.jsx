@@ -1,8 +1,8 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MAPS, areaName, inside, loadMap, mapNumber, mapUrl } from './maps.js'
-import { search } from './search.js'
+import { ask } from './api.js'
 
 const at = ([x, y]) => L.latLng(-y / 32, x / 32) // level 5 is one screen pixel per drawing pixel
 const shape = (pts) => pts.map(at)
@@ -19,7 +19,7 @@ const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا �
 
 export default function MapView({ data, nav }) {
   const [{ map, plot }, setShown] = useState(fromUrl)
-  const { people, areas, ministries = [] } = data ?? {}
+  const { areas, ministries = [] } = data ?? {}
   const onChange = useCallback((map, plot) => {
     history.replaceState(null, '', `?map=${map}${plot ? `&plot=${plot}` : ''}`)
     setShown({ map, plot })
@@ -35,15 +35,23 @@ export default function MapView({ data, nav }) {
 
   const { name, group } = MAPS.find((m) => m.id === map)
   const named = group === 'named'
-  // plot -> everyone the lists give it to
-  const owners = useMemo(() => {
-    const out = new Map()
-    const area = areas?.indexOf(name)
-    if (named) people?.forEach((p) => p.s === area && (out.get(p.plot)?.push(p) ?? out.set(p.plot, [p])))
-    return out
-  }, [people, areas, name, named])
-  const found = owners.get(plot) ?? []
-  const person = found[0]
+  const area = areas?.indexOf(name) ?? -1
+  // Which plots have a name, and, for the tapped one, whose it is.
+  const [taken, setTaken] = useState([])
+  const [owned, setOwned] = useState(null)
+  useEffect(() => {
+    let gone = false
+    setTaken([])
+    if (named && area >= 0) ask({ type: 'taken', area }).then((r) => !gone && setTaken(r.plots)).catch(() => {})
+    return () => { gone = true }
+  }, [area, named])
+  useEffect(() => {
+    let gone = false
+    if (named && area >= 0 && plot) ask({ type: 'plot', area, plot }).then((r) => !gone && setOwned({ area, plot, owners: r.owners })).catch(() => !gone && setOwned({ area, plot, owners: [], lost: true }))
+    return () => { gone = true }
+  }, [area, plot, named])
+  const answer = owned && owned.area === area && owned.plot === plot ? owned : null
+  const found = answer?.owners ?? []
 
   // One Leaflet map per drawing.
   useEffect(() => {
@@ -85,15 +93,15 @@ export default function MapView({ data, nav }) {
   // Tint every plot that has a name, so they can be told apart without tapping.
   useEffect(() => {
     const m = leaf.current
-    if (!m || !drawing || !owners.size) return
+    if (!m || !drawing || !taken.length) return
     const renderer = L.canvas({ pane: 'named', padding: 0.5 })
     const layer = L.layerGroup().addTo(m)
-    for (const n of owners.keys()) {
+    for (const n of taken) {
       const spot = drawing.plots.get(n)
       if (spot) L.polygon(shape(spot.pts), { renderer, pane: 'named', stroke: false, fillColor: '#4ade80', fillOpacity: 1, smoothFactor: 0, interactive: false }).addTo(layer)
     }
     return () => { layer.remove(); renderer.remove() }
-  }, [drawing, owners])
+  }, [drawing, taken])
 
   // Keep the chosen area in sight in the sideways list.
   useEffect(() => {
@@ -136,11 +144,19 @@ export default function MapView({ data, nav }) {
 
   const digits = typed.trim().replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15)
   const isNumber = /^\d+$/.test(digits)
-  // Name suggestions come from both maps.
-  const matches = useMemo(() => {
-    if (!people || isNumber || typed.trim().length < 2) return []
-    return (search(people, typed, '', '') ?? []).filter((p) => mapNumber(areas[p.s])).slice(0, 12)
-  }, [people, areas, typed, isNumber])
+  // Name suggestions come from every area that has a map.
+  const [suggested, setSuggested] = useState({ for: '', hits: [] })
+  useEffect(() => {
+    const query = typed.trim()
+    if (!areas || isNumber || query.length < 2) return
+    const stop = new AbortController()
+    const wait = setTimeout(() => {
+      const mapped = areas.map((a, i) => [a, i]).filter(([a]) => mapNumber(a)).map(([, i]) => i)
+      ask({ type: 'suggest', query, areas: mapped }, stop.signal).then((r) => setSuggested({ for: query, hits: r.hits })).catch(() => {})
+    }, 250)
+    return () => { clearTimeout(wait); stop.abort() }
+  }, [areas, typed, isNumber])
+  const matches = suggested.for === typed.trim() ? suggested.hits : []
 
   const pick = (p) => { setTyped(''); setMissing(''); document.activeElement?.blur(); onChange(mapNumber(areas[p.s]), p.plot) }
   const go = (e) => {
@@ -171,7 +187,7 @@ export default function MapView({ data, nav }) {
           {typed.trim().length >= 2 && !isNumber && (
             <div className="found">
               {matches.map((p) => <button type="button" key={`${p.l}-${p.s}-${p.serial}`} onClick={() => pick(p)}><span>{p.name}</span><b>{areas[p.s]}، زەوی {p.plot}</b></button>)}
-              {people && !matches.length && <p>ئەم ناوە لە کەرتەکانی سەر نەخشەدا نییە</p>}
+              {suggested.for === typed.trim() && !matches.length && <p>ئەم ناوە لە کەرتەکانی سەر نەخشەدا نییە</p>}
             </div>
           )}
         </form>
@@ -186,7 +202,7 @@ export default function MapView({ data, nav }) {
       </div>
       <div className="stage">
         <div className="canvas" ref={box} dir="ltr" />
-        {drawing && owners.size > 0 && <p className="legend"><i />ناوی هەیە</p>}
+        {drawing && taken.length > 0 && <p className="legend"><i />ناوی هەیە</p>}
       </div>
       {!drawing && <p className="loading">{failed ? 'نەخشەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'نەخشەکە بار دەبێت…'}</p>}
       {missing && <p className="toast" role="status">زەوی {missing} لەسەر ئەم نەخشەیە نەدۆزرایەوە</p>}
@@ -203,7 +219,7 @@ export default function MapView({ data, nav }) {
                   </span>
                 )) : (
                   <>
-                    <strong>{named ? 'لەم لیستەدا بەناوی کەس نییە' : 'هێشتا ناوی بۆ دەرنەچووە'}</strong>
+                    <strong>{!named ? 'هێشتا ناوی بۆ دەرنەچووە' : !answer ? 'گەڕان…' : answer.lost ? 'زانیاری بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'لەم لیستەدا بەناوی کەس نییە'}</strong>
                     <em>{name}</em>
                   </>
                 )}

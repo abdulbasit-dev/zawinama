@@ -3,7 +3,7 @@ import Home from './Home.jsx'
 import Nav from './Nav.jsx'
 import Support from './Support.jsx'
 import { isPreview, mapUrl } from './maps.js'
-import { prepare } from './search.js'
+import { ask } from './api.js'
 
 const MapsPage = lazy(() => import('./MapView.jsx'))
 
@@ -18,7 +18,7 @@ export default function App() {
 
   const load = () => {
     setFailed(false)
-    ;(window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('/data.json').then((r) => (r.ok ? r.json() : Promise.reject()))).then((d) => setData(prepare(d))).catch(() => setFailed(true))
+    ask({ type: 'meta' }).then(setData).catch(() => setFailed(true))
   }
   useEffect(load, [])
 

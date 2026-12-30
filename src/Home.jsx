@@ -1,12 +1,12 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ask } from './api.js'
 import Fields from './Fields.jsx'
 import Footer from './Footer.jsx'
 import Result from './Result.jsx'
 import { COLORS } from './colors.js'
 import { mapNumber } from './maps.js'
-import { search } from './search.js'
+import { DEEPEST, PAGE } from './query.js'
 
-const PAGE = 24
 const CITIES = [['', 'هەردووکیان'], [0, 'هەولێر'], [1, 'سلێمانی']]
 const SAVED = 'zawinama-search'
 
@@ -20,20 +20,42 @@ export default function Home({ data, failed, load, nav, go }) {
   const [ministry, setMinistry] = useState(() => saved().ministry ?? '')
   const [area, setArea] = useState(() => saved().area ?? '')
   const [city, setCity] = useState(() => saved().city ?? '')
-  const [limit, setLimit] = useState(PAGE)
-  const deferred = useDeferredValue(query)
+  // found is null until something is asked for; { total, hits } after the server answers.
+  const [found, setFound] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [lost, setLost] = useState(false)
+  const [again, setAgain] = useState(0)
+  const request = { query: query.trim(), ministry: ministry === '' ? '' : Number(ministry), area, city }
+  const asked = request.query.length >= 2 || /^[0-9٠-٩۰-۹]+$/.test(request.query) || ministry !== '' || area !== ''
 
   useEffect(() => {
     try { sessionStorage.setItem(SAVED, JSON.stringify({ query, ministry, area, city })) } catch { /* private mode */ }
   }, [query, ministry, area, city])
-  useEffect(() => setLimit(PAGE), [deferred, ministry, area, city])
 
-  const hits = useMemo(() => data && search(data.people, deferred, ministry, area, city), [data, deferred, ministry, area, city])
-  const areaCounts = useMemo(() => {
-    const n = data ? data.areas.map(() => 0) : []
-    data?.people.forEach((p) => n[p.s]++)
-    return n
-  }, [data])
+  // Ask a moment after the typing stops, and drop answers that are no longer wanted.
+  useEffect(() => {
+    setLost(false)
+    if (!asked) { setFound(null); setBusy(false); return }
+    const stop = new AbortController()
+    setBusy(true)
+    const wait = setTimeout(() => {
+      ask(request, stop.signal)
+        .then((r) => { setFound(r.total === null ? null : r); setBusy(false) })
+        .catch(() => { if (!stop.signal.aborted) { setLost(true); setBusy(false) } })
+    }, 250)
+    return () => { clearTimeout(wait); stop.abort() }
+  }, [query, ministry, area, city, again])
+
+  const more = () => {
+    const from = found
+    setBusy(true)
+    ask({ ...request, offset: found.hits.length })
+      .then((r) => { setFound((f) => (f === from ? { total: r.total, hits: [...f.hits, ...r.hits] } : f)); setBusy(false) })
+      .catch(() => { setLost(true); setBusy(false) })
+  }
+
+  const hits = found?.hits
+  const areaCounts = data?.counts ?? []
 
   // The areas, and the number of names, of the chosen governorate.
   const shown = data ? data.areas.map((a, i) => [a, i]).filter(([, i]) => city === '' || data.cities[i] === city) : []
@@ -43,7 +65,7 @@ export default function Home({ data, failed, load, nav, go }) {
   return (
     <>
       <header>
-        <Fields pulse={hits ? hits.length + 1 : 0} />
+        <Fields pulse={found ? found.total + 1 : 0} />
         {nav}
         <div className="title">
           <h1>زەوینامە</h1>
@@ -81,20 +103,23 @@ export default function Home({ data, failed, load, nav, go }) {
         </div>
 
         <p className="status" aria-live="polite">
-          {failed ? 'لیستەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.'
+          {failed || lost ? 'لیستەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.'
             : !data ? 'لیستەکە بار دەبێت…'
-            : !hits ? `${total.toLocaleString('en')} ناو لە لیستەکەدایە`
-            : hits.length ? `${hits.length.toLocaleString('en')} ئەنجام`
+            : busy && !found ? 'گەڕان…'
+            : !found ? `${total.toLocaleString('en')} ناو لە لیستەکەدایە`
+            : found.total ? `${found.total.toLocaleString('en')} ئەنجام`
             : 'ناوەکە نەدۆزرایەوە. تەنها ناوی خۆت و باوکت بنووسە، یان فلتەرەکان لاببە.'}
         </p>
-        {failed && <button className="again" onClick={load}>دووبارە هەوڵبدەرەوە</button>}
+        {(failed || lost) && <button className="again" onClick={failed ? load : () => setAgain((n) => n + 1)}>دووبارە هەوڵبدەرەوە</button>}
 
         <ul>
-          {hits?.slice(0, limit).map((p, i) => (
-            <Result key={`${p.l}-${p.s}-${p.serial}`} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
+          {data && hits?.map((p, i) => (
+            <Result key={`${p.l}-${p.s}-${p.serial}-${p.plot}`} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
           ))}
         </ul>
-        {hits && limit < hits.length && <button className="again" onClick={() => setLimit(limit + PAGE)}>ناوی زیاتر پیشان بدە</button>}
+        {found && hits.length < found.total && (hits.length < DEEPEST
+          ? <button className="again" onClick={more} disabled={busy}>ناوی زیاتر پیشان بدە</button>
+          : <p className="status">بۆ بینینی ئەوانی تر، ناوەکە وردتر بنووسە.</p>)}
 
         <a className="tell" href="/support" onClick={go && ((e) => { e.preventDefault(); go('support') })}><span>هەڵەیەکت بینی یان پێشنیارت هەیە؟</span><b>بۆم بنووسە</b></a>
 

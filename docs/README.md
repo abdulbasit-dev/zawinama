@@ -1,6 +1,6 @@
 # Source files
 
-The originals behind `public/data.json` and `public/map/`. **The files in `lists/` are not in git**: this repository is public and some lists carry lottery codes, spouse names and marital status. Keep a copy somewhere safe. The maps are included.
+The originals behind `data/data.json` and `public/map/`. **The files in `lists/` are not in git**: this repository is public and some lists carry lottery codes, spouse names and marital status. Keep a copy somewhere safe. The maps are included.
 
 | List file | What it is | Rows on the site | `l` | Areas |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 ## Adding a new list or map
 
 1. Save the file here with the next number (`15-...`).
-2. Append rows to `public/data.json` as `[serial, name, ministry, plot, area, l]`; add the list name to `l` if it is new, and add the governorate of any new area to `g`.
+2. Append rows to `data/data.json` as `[serial, name, ministry, plot, area, l]`; add the list name to `l` if it is new, and add the governorate of any new area to `g`.
 3. Check the names against the PDF pages: several of these PDFs use fonts that lose or split letters.
 4. Never publish lottery codes, spouse names or marital status.
 5. For a map, add tiles and `plots.json` under `public/map/N/` and an entry in `src/maps.js`.

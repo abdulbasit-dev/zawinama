@@ -40,19 +40,6 @@
       ]
     },
     {
-      "source": "/data.json",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        },
-        {
-          "key": "Cross-Origin-Resource-Policy",
-          "value": "same-origin"
-        }
-      ]
-    },
-    {
       "source": "/map/(.*)",
       "headers": [
         {
@@ -66,5 +53,13 @@
       ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "regions": [
+    "fra1"
+  ],
+  "functions": {
+    "api/search.js": {
+      "includeFiles": "data/data.json"
+    }
+  }
 }
