@@ -11,6 +11,9 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 | lists/05-daratu.pdf | Daratu municipality | 2,720 | 0 | دارەتوو |
 | lists/06-phase-3.pdf | Phase three | 5,198 | 4 | بەرحوشتر، گردەچاڵ، جەژنیکان |
 | lists/07-phase-5-shakar-2.pdf | Phase five | 1,730 | 5 | شاکار 2 |
+| lists/08-phase-7-jazhnikan.pdf | Phase seven | 3,161 | 6 | جەژنیکان - ابابکر |
+| lists/09-phase-8-zhena-shakholan.pdf | Phase eight (one row marked to be crossed out is left off) | 8,609 | 7 | ژێنە، شاخۆڵان |
+| lists/10-ankawa.pdf | Ankawa employees | 1,148 | 8 | بەرحوشتر |
 
 | Map file | Folder | Area |
 |---|---|---|
@@ -23,7 +26,7 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 
 ## Adding a new list or map
 
-1. Save the file here with the next number (`08-...`).
+1. Save the file here with the next number (`11-...`).
 2. Append rows to `public/data.json` as `[serial, name, ministry, plot, area, l]`; add the list name to `l` if it is new.
 3. Check the names against the PDF pages: several of these PDFs use fonts that lose or split letters.
 4. Never publish lottery codes, spouse names or marital status.
