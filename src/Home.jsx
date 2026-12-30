@@ -25,7 +25,7 @@ export default function Home({ data, failed, load, nav, go }) {
   const [busy, setBusy] = useState(false)
   const [lost, setLost] = useState(false)
   const [again, setAgain] = useState(0)
-  const [filters, setFilters] = useState(() => saved().ministry !== undefined && (saved().ministry !== '' || saved().area !== ''))
+  const [filters, setFilters] = useState(() => [saved().ministry, saved().area, saved().city].some((v) => v !== undefined && v !== ''))
   const request = { query: query.trim(), ministry: ministry === '' ? '' : Number(ministry), area, city }
   const asked = request.query.length >= 2 || /^[0-9٠-٩۰-۹]+$/.test(request.query) || ministry !== '' || area !== ''
 
@@ -62,6 +62,7 @@ export default function Home({ data, failed, load, nav, go }) {
   const shown = data ? data.areas.map((a, i) => [a, i]).filter(([, i]) => city === '' || data.cities[i] === city) : []
   const total = shown.reduce((n, [, i]) => n + areaCounts[i], 0)
   const active = (ministry !== '') + (area !== '')
+  const chosen = active + (city !== '')
   // Once someone is searching, the big title steps aside so the results sit higher.
   const compact = query.trim() !== '' || active > 0
   const chooseCity = (c) => { setCity(c); if (area !== '' && c !== '' && data?.cities[area] !== c) setArea('') }
@@ -79,18 +80,18 @@ export default function Home({ data, failed, load, nav, go }) {
 
       <main>
         <div className="panel">
-          <div className="cities" role="group" aria-label="پارێزگا">
-            {CITIES.map(([c, label]) => <button type="button" key={label} aria-pressed={city === c} onClick={() => chooseCity(c)}>{label}</button>)}
-          </div>
           <div className="searchrow">
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ناو یان ژمارەی زنجیرە" aria-label="گەڕان بە ناو" autoComplete="off" enterKeyHint="search" />
             <button type="button" className="filterbtn" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               فلتەر
-              {active > 0 && <b>{active}</b>}
+              {chosen > 0 && <b>{chosen}</b>}
             </button>
           </div>
           <div id="filters" hidden={!filters}>
+            <div className="cities" role="group" aria-label="پارێزگا">
+              {CITIES.map(([c, label]) => <button type="button" key={label} aria-pressed={city === c} onClick={() => chooseCity(c)}>{label}</button>)}
+            </div>
             <select value={ministry} onChange={(e) => setMinistry(e.target.value)} aria-label="وەزارەت">
               <option value="">هەموو وەزارەتەکان</option>
               {data?.ministries.map((m, i) => <option key={m} value={i}>{m}</option>)}
