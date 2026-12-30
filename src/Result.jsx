@@ -24,7 +24,7 @@ export default function Result({ person, ministry, area, index, map, list }) {
           <strong>{person.name}</strong>
           <span>{ministry}</span>
           <em>{area}{list ? ` · ${list}` : ''}</em>
-          {person.shared && <span className="warn">⚠ ئەم ژمارە زەوییە لە لیستەکاندا بۆ کەسێکی تریش نووسراوە</span>}
+          {person.shared && <span className="warn">{person.l === 2 ? '⚠ ئەم زەوییە لە وەجبەی دووەمیشدا بۆ کەسێکی تر نووسراوە. قۆناغی چوارەم نوێترە.' : '⚠ لە لیستی نوێتردا (قۆناغی چوارەم) ئەم زەوییە بۆ کەسێکی تر نووسراوە.'}</span>}
         </span>
         <span className="chev" aria-hidden="true" />
       </button>

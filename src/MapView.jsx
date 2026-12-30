@@ -158,7 +158,7 @@ export default function MapView({ data, nav }) {
                 {found.length ? found.map((p) => (
                   <span key={`${p.l}-${p.serial}`} className="owner">
                     <strong>{p.name}</strong>
-                    <em>{ministries[p.m]}{lists?.[p.l] ? ` · ${lists[p.l]}` : ''}</em>
+                    <em>{ministries[p.m]}{lists?.[p.l] ? ` · ${lists[p.l]}` : ''}{found.length > 1 && p.l === 2 ? ' (نوێتر)' : ''}</em>
                   </span>
                 )) : (
                   <>
@@ -169,7 +169,7 @@ export default function MapView({ data, nav }) {
               </span>
               <button onClick={share}>{copied ? 'کۆپی کرا' : 'ناردن'}</button>
             </div>
-            {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ زیاتر لە کەسێک نووسراوە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
+            {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ دوو کەس نووسراوە. قۆناغی چوارەم نوێترە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
             {near.length > 0 && (
               <>
                 <h3>دراوسێکان</h3>
