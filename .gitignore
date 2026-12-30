@@ -1,5 +1,4 @@
 node_modules
 dist
 .vercel
-sources/lists/
-sources/maps/
+docs/lists/

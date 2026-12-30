@@ -1,6 +1,6 @@
 # Source files
 
-The originals behind `public/data.json` and `public/map/`. **The files in `lists/` and `maps/` are not in git**: this repository is public and some lists carry spouse names and marital status. Keep a copy somewhere safe.
+The originals behind `public/data.json` and `public/map/`. **The files in `lists/` are not in git**: this repository is public and some lists carry lottery codes, spouse names and marital status. Keep a copy somewhere safe. The maps are included.
 
 | List file | What it is | Rows on the site | `l` | Areas |
 |---|---|---|---|---|
