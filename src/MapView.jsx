@@ -6,6 +6,7 @@ import { search } from './search.js'
 
 const at = ([x, y]) => L.latLng(-y / 32, x / 32) // level 5 is one screen pixel per drawing pixel
 const shape = (pts) => pts.map(at)
+const WHOLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
 
 // /maps?map=1&plot=1000 opens a map on that plot, so it can be shared.
 const fromUrl = () => {
@@ -55,12 +56,45 @@ export default function MapView({ data, nav }) {
       const m = L.map(box.current, { crs: L.CRS.Simple, zoomSnap: 0.25, minZoom: -1, maxZoom: 6.5, zoomControl: false, attributionControl: false, maxBounds: bounds.pad(0.5) })
       L.control.zoom({ position: 'topright' }).addTo(m)
       L.tileLayer(`/map/${map}/{z}/{x}_{y}.webp`, { tileSize: 512, minZoom: -1, minNativeZoom: 0, maxNativeZoom: 5, maxZoom: 6.5, bounds, noWrap: true }).addTo(m)
-      m.fitBounds(bounds)
+      // Open on the plots themselves, not on the empty margins of the drawing.
+      const home = L.latLngBounds([...d.plots.values()].map((s) => at(s.c))).pad(0.04)
+      m.fitBounds(home)
+      const whole = L.control({ position: 'topright' })
+      whole.onAdd = () => {
+        const b = L.DomUtil.create('button', 'leaflet-bar whole')
+        b.type = 'button'
+        b.title = 'هەموو نەخشەکە'
+        b.setAttribute('aria-label', b.title)
+        b.innerHTML = WHOLE
+        L.DomEvent.disableClickPropagation(b)
+        L.DomEvent.on(b, 'click', () => m.flyToBounds(home, { duration: 0.8 }))
+        return b
+      }
+      whole.addTo(m)
+      Object.assign(m.createPane('named').style, { zIndex: 350, mixBlendMode: 'multiply' }) // under the selected plot, numbers stay readable
       marks.current = L.layerGroup().addTo(m)
       leaf.current = m
       setDrawing(d)
     }).catch(() => !gone && setFailed(true))
     return () => { gone = true; leaf.current?.remove(); leaf.current = null }
+  }, [map])
+
+  // Tint every plot that has a name, so they can be told apart without tapping.
+  useEffect(() => {
+    const m = leaf.current
+    if (!m || !drawing || !owners.size) return
+    const renderer = L.canvas({ pane: 'named', padding: 0.5 })
+    const layer = L.layerGroup().addTo(m)
+    for (const n of owners.keys()) {
+      const spot = drawing.plots.get(n)
+      if (spot) L.polygon(shape(spot.pts), { renderer, pane: 'named', stroke: false, fillColor: '#4ade80', fillOpacity: 1, smoothFactor: 0, interactive: false }).addTo(layer)
+    }
+    return () => { layer.remove(); renderer.remove() }
+  }, [drawing, owners])
+
+  // Keep the chosen area in sight in the sideways list.
+  useEffect(() => {
+    document.querySelector('.picker [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [map])
 
   // Tap any plot to see whose it is.
@@ -124,6 +158,8 @@ export default function MapView({ data, nav }) {
     } catch { /* closed the share menu */ }
   }
 
+  const shownGroups = GROUPS.filter(([id]) => MAPS.some((m) => m.group === id))
+
   return (
     <div className="mappage">
       <div className="bar">
@@ -139,14 +175,17 @@ export default function MapView({ data, nav }) {
         </form>
       </div>
       <div className="picker">
-        {GROUPS.filter(([id]) => MAPS.some((m) => m.group === id)).map(([id, label]) => (
+        {shownGroups.map(([id, label]) => (
           <div key={id} role="group" aria-label={label}>
-            <span>{label}</span>
+            {shownGroups.length > 1 && <span>{label}</span>}
             {MAPS.filter((m) => m.group === id).map((m) => <button key={m.id} aria-pressed={map === m.id} onClick={() => onChange(m.id, 0)}>{m.name}</button>)}
           </div>
         ))}
       </div>
-      <div className="canvas" ref={box} dir="ltr" />
+      <div className="stage">
+        <div className="canvas" ref={box} dir="ltr" />
+        {drawing && owners.size > 0 && <p className="legend"><i />ناوی هەیە</p>}
+      </div>
       {!drawing && <p className="loading">{failed ? 'نەخشەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'نەخشەکە بار دەبێت…'}</p>}
       {missing && <p className="toast" role="status">زەوی {missing} لەسەر ئەم نەخشەیە نەدۆزرایەوە</p>}
       <div className="sheet" aria-live="polite">
@@ -182,7 +221,7 @@ export default function MapView({ data, nav }) {
             )}
           </>
         )}
-        <p className="fine">شوێنەکە لە نەخشەی کەرتەکەوە وەرگیراوە. بۆ دڵنیابوون سەردانی شارەوانی بکە.</p>
+        {plot > 0 && <p className="fine">شوێنەکە لە نەخشەی کەرتەکەوە وەرگیراوە. بۆ دڵنیابوون سەردانی شارەوانی بکە.</p>}
       </div>
     </div>
   )
