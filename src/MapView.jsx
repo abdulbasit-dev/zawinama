@@ -14,7 +14,7 @@ const fromUrl = () => {
   return { map: MAPS.some((m) => m.id === map) ? map : 1, plot: Number(q.get('plot')) || 0 }
 }
 
-const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا ناویان دەرنەچووە'], ['unsure', 'پشتڕاست نەکراوە']]
+const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا ناوەکان بار نەکراون، بەو نزیکانە ئەپلۆد دەکرێن'], ['unsure', 'پشتڕاست نەکراوە']]
 const UNSURE = 'ناوەکانی سەیدان A و B دەرچوون، بەڵام هێشتا دڵنیا نین ئەم نەخشەیە هی کامیانە. بۆیە ناویان لەسەری دانەنراوە.'
 
 export default function MapView({ data, nav }) {
