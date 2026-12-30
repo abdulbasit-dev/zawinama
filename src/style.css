@@ -140,3 +140,4 @@ header.slim>.nav{position:static;width:100%}
 .suggest .send{display:grid;grid-template-columns:1fr 1fr;gap:8px}.suggest .send button{min-height:52px;border-radius:12px;font-weight:700;border:2px solid var(--deep);background:#fff;color:var(--deep)}.suggest .send button:first-child{background:var(--deep);color:#fff}.suggest [data-status]{min-height:1.7em}
 @media(max-width:639px){.plots span{font-size:.88rem}}
 @media(min-width:640px){.suggest{padding:28px 28px 12px}.plots{display:flex;flex-wrap:wrap}}
+.sheet:empty{display:none}

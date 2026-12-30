@@ -72,6 +72,10 @@ export default function MapView({ data, nav }) {
       whole.addTo(m)
       Object.assign(m.createPane('named').style, { zIndex: 350, mixBlendMode: 'multiply' }) // under the selected plot, numbers stay readable
       marks.current = L.layerGroup().addTo(m)
+      // The info sheet comes and goes under the map, so tell Leaflet when its box changes size.
+      const fit = new ResizeObserver(() => m.invalidateSize({ pan: false }))
+      fit.observe(box.current)
+      m.on('unload', () => fit.disconnect())
       leaf.current = m
       setDrawing(d)
     }).catch(() => !gone && setFailed(true))
@@ -187,7 +191,7 @@ export default function MapView({ data, nav }) {
       {!drawing && <p className="loading">{failed ? 'نەخشەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'نەخشەکە بار دەبێت…'}</p>}
       {missing && <p className="toast" role="status">زەوی {missing} لەسەر ئەم نەخشەیە نەدۆزرایەوە</p>}
       <div className="sheet" aria-live="polite">
-        {!plot ? <p className="tip">{named ? 'پەنجە بنێ بە هەر زەوییەکدا بۆ ئەوەی بزانیت بەناوی کێیە.' : `هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
+        {!plot ? !named && <p className="tip">{`هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
           <>
             <div className="who">
               <span className="num"><small>زەوی</small><b>{plot}</b></span>
