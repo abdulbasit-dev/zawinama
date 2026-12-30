@@ -62,6 +62,12 @@ export default function Home({ data, failed, load, nav, go }) {
               </button>
             ))}
           </div>
+          {(query || ministry !== '' || area !== '') && (
+            <button type="button" className="reset" onClick={() => { setQuery(''); setMinistry(''); setArea('') }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1 .5 6" /></svg>
+              سڕینەوەی گەڕان و فلتەرەکان
+            </button>
+          )}
         </div>
 
         <p className="status" aria-live="polite">
