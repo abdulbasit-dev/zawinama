@@ -66,11 +66,11 @@ export default function Home({ data, failed, load, nav, go }) {
 
         <a className="maps" href="/maps" onClick={go && ((e) => { e.preventDefault(); go('maps') })}>
           <strong>نوێ: نەخشەی کەرتەکان</strong>
-          <span>گرد عرق ١ و ٢، دارەتوو، خەرابەدراو، سەیدان ٢، دارەبەن</span>
+          <span>گرد عرق ١ و ٢، خەرابەدراو، دارەبەن، دارەتوو، سەیدان ٢</span>
         </a>
 
         <p className="note">
-          <b>تێبینی:</b> ئەم لیستە تەنها ئەو فەرمانبەرانە دەگرێتەوە کە کارتی زانیارییان سەنتەری شارە (سەرۆکایەتی شارەوانی هەولێر). ئەوانەی کارتی زانیارییان دەوروبەری هەولێر و قەزا و ناحیەکانە، سەر بە بەڕێوەبەرایەتی گشتی شارەوانییەکانی هەولێرن.
+          <b>تێبینی:</b> لیستی فەرمانبەران تەنها ئەوانە دەگرێتەوە کە کارتی زانیارییان سەنتەری شارە (سەرۆکایەتی شارەوانی هەولێر). ئەوانەی کارتی زانیارییان دەوروبەری هەولێر و قەزا و ناحیەکانە، سەر بە بەڕێوەبەرایەتی گشتی شارەوانییەکانی هەولێرن.
         </p>
 
         <p className="status" aria-live="polite">
@@ -84,7 +84,7 @@ export default function Home({ data, failed, load, nav, go }) {
 
         <ul>
           {hits?.slice(0, limit).map((p, i) => (
-            <Result key={`${p.s}-${p.serial}`} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
+            <Result key={`${p.l}-${p.s}-${p.serial}`} list={data.lists[p.l]} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
           ))}
         </ul>
         {hits && limit < hits.length && <button className="again" onClick={() => setLimit(limit + PAGE)}>ناوی زیاتر پیشان بدە</button>}
@@ -93,7 +93,7 @@ export default function Home({ data, failed, load, nav, go }) {
 
         <Footer>
           <p>ماڵپەڕێکی نافەرمییە و هی هیچ دامەزراوەیەکی حکومی نییە. هەمیشە لە لیستی فەرمی دڵنیا ببەرەوە.</p>
-          <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکاندا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
+          <p>هەندێک ژمارەی زنجیرە (27988 تا 28419) لە فایلەکانی لیستە کۆنەکەدا نەبوون. نەدۆزینەوەی ناوەکەت مانای ئەوە نییە کە زەویت بۆ دەرنەچووە.</p>
         </Footer>
       </main>
     </>

@@ -130,3 +130,6 @@ header.slim::after{display:none}header.slim .nav a{background:#ffffff1f}header.s
 header.slim>.nav{position:static}
 .picker>div{flex-wrap:wrap;gap:4px}.picker span{width:100%}
 @media(min-width:640px){.picker>div{flex-wrap:nowrap;gap:6px}.picker span{width:auto}}
+.who .warn,.sheet .warn{color:#b3261e;font-size:.8rem;font-weight:700}
+.sheet .warn{margin-top:8px}
+.sheet .who .owner{display:grid}.sheet .who .owner+.owner{margin-top:6px;padding-top:6px;border-top:1px dashed #d8e4dc}

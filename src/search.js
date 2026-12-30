@@ -6,11 +6,14 @@ export const normalize = (t) =>
     .replace(/[ةەھ]/g, 'ه').replace(/[ۆؤ]/g, 'و').replace(/ڕ/g, 'ر').replace(/ڵ/g, 'ل')
     .replace(/ی+/g, 'ی').replace(/و+/g, 'و').toLowerCase().trim()
 
-export const prepare = (data) => ({
-  ministries: data.m,
-  areas: data.s,
-  people: data.r.map(([serial, name, m, plot, s]) => ({ serial, name, m, plot, s, key: normalize(name).replace(/\s/g, '') })),
-})
+export function prepare(data) {
+  const people = data.r.map(([serial, name, m, plot, s, l = 0]) => ({ serial, name, m, plot, s, l, key: normalize(name).replace(/\s/g, '') }))
+  // The published lists sometimes give one plot to two people. Keep both and mark them.
+  const count = new Map()
+  for (const p of people) count.set(`${p.s}-${p.plot}`, (count.get(`${p.s}-${p.plot}`) ?? 0) + 1)
+  for (const p of people) p.shared = count.get(`${p.s}-${p.plot}`) > 1
+  return { ministries: data.m, areas: data.s, lists: data.l ?? [''], people }
+}
 
 export function search(people, query, ministry, area) {
   const q = normalize(query)

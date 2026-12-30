@@ -14,9 +14,12 @@ const fromUrl = () => {
   return { map: MAPS.some((m) => m.id === map) ? map : 1, plot: Number(q.get('plot')) || 0 }
 }
 
+const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا ناویان دەرنەچووە'], ['unsure', 'پشتڕاست نەکراوە']]
+const UNSURE = 'ناوەکانی سەیدان A و B دەرچوون، بەڵام هێشتا دڵنیا نین ئەم نەخشەیە هی کامیانە. بۆیە ناویان لەسەری دانەنراوە.'
+
 export default function MapView({ data, nav }) {
   const [{ map, plot }, setShown] = useState(fromUrl)
-  const { people, areas, ministries = [] } = data ?? {}
+  const { people, areas, lists, ministries = [] } = data ?? {}
   const onChange = useCallback((map, plot) => {
     history.replaceState(null, '', `?map=${map}${plot ? `&plot=${plot}` : ''}`)
     setShown({ map, plot })
@@ -30,13 +33,18 @@ export default function MapView({ data, nav }) {
   const [missing, setMissing] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const { name, named } = MAPS.find((m) => m.id === map)
+  const { name, group, gap } = MAPS.find((m) => m.id === map)
+  const named = group === 'named'
+  // plot -> everyone the lists give it to
   const owners = useMemo(() => {
-    const s = areas?.indexOf(areaName(map))
-    return new Map(people?.filter((p) => p.s === s).map((p) => [p.plot, p]))
-  }, [people, areas, map])
-  const near = useMemo(() => (named && drawing && plot ? neighbours(drawing.plots, plot) : []), [named, drawing, plot])
-  const person = owners.get(plot)
+    const out = new Map()
+    const area = areas?.indexOf(name)
+    if (named) people?.forEach((p) => p.s === area && (out.get(p.plot)?.push(p) ?? out.set(p.plot, [p])))
+    return out
+  }, [people, areas, name, named])
+  const near = useMemo(() => (named && drawing && plot ? neighbours(drawing.plots, plot, gap) : []), [named, drawing, plot, gap])
+  const found = owners.get(plot) ?? []
+  const person = found[0]
 
   // One Leaflet map per drawing.
   useEffect(() => {
@@ -96,7 +104,7 @@ export default function MapView({ data, nav }) {
   // Name suggestions come from both maps.
   const matches = useMemo(() => {
     if (!people || isNumber || typed.trim().length < 2) return []
-    return (search(people, typed, '', '') ?? []).filter((p) => mapNumber(areas[p.s])).slice(0, 8)
+    return (search(people, typed, '', '') ?? []).filter((p) => mapNumber(areas[p.s])).slice(0, 12)
   }, [people, areas, typed, isNumber])
 
   const pick = (p) => { setTyped(''); setMissing(''); document.activeElement?.blur(); onChange(mapNumber(areas[p.s]), p.plot) }
@@ -110,7 +118,7 @@ export default function MapView({ data, nav }) {
 
   const share = async () => {
     const url = mapUrl(map, plot)
-    const text = `${person ? person.name + ' — ' : ''}زەوی ${plot}، ${name}`
+    const text = `${found.length ? found.map((p) => p.name).join('، ') + ' — ' : ''}زەوی ${plot}، ${name}`
     try {
       if (navigator.share) await navigator.share({ title: 'زەوینامە', text, url })
       else { await navigator.clipboard.writeText(`${text}\n${url}`); setCopied(true) }
@@ -125,17 +133,17 @@ export default function MapView({ data, nav }) {
           <input type="search" value={typed} onChange={(e) => { setTyped(e.target.value); setMissing('') }} enterKeyHint="search" placeholder="ناو یان ژمارەی زەوی" aria-label="ناو یان ژمارەی زەوی" autoComplete="off" />
           {typed.trim().length >= 2 && !isNumber && (
             <div className="found">
-              {matches.map((p) => <button type="button" key={`${p.s}-${p.serial}`} onClick={() => pick(p)}><span>{p.name}</span><b>{areas[p.s]}، زەوی {p.plot}</b></button>)}
-              {people && !matches.length && <p>ئەم ناوە لە گرد عرق ١ و ٢ نییە</p>}
+              {matches.map((p) => <button type="button" key={`${p.l}-${p.s}-${p.serial}`} onClick={() => pick(p)}><span>{p.name}</span><b>{areas[p.s]}، زەوی {p.plot}</b></button>)}
+              {people && !matches.length && <p>ئەم ناوە لە کەرتەکانی سەر نەخشەدا نییە</p>}
             </div>
           )}
         </form>
       </div>
       <div className="picker">
-        {[true, false].map((group) => (
-          <div key={String(group)} role="group" aria-label={group ? 'ناویان دەرچووە' : 'هێشتا ناویان دەرنەچووە'}>
-            <span>{group ? 'ناویان دەرچووە' : 'هێشتا ناویان دەرنەچووە'}</span>
-            {MAPS.filter((m) => !!m.named === group).map((m) => <button key={m.id} aria-pressed={map === m.id} onClick={() => onChange(m.id, 0)}>{m.name}</button>)}
+        {GROUPS.map(([id, label]) => (
+          <div key={id} role="group" aria-label={label}>
+            <span>{label}</span>
+            {MAPS.filter((m) => m.group === id).map((m) => <button key={m.id} aria-pressed={map === m.id} onClick={() => onChange(m.id, 0)}>{m.name}</button>)}
           </div>
         ))}
       </div>
@@ -143,22 +151,32 @@ export default function MapView({ data, nav }) {
       {!drawing && <p className="loading">{failed ? 'نەخشەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'نەخشەکە بار دەبێت…'}</p>}
       {missing && <p className="toast" role="status">زەوی {missing} لەسەر ئەم نەخشەیە نەدۆزرایەوە</p>}
       <div className="sheet" aria-live="polite">
-        {!plot ? <p className="tip">{named ? 'پەنجە بنێ بە هەر زەوییەکدا بۆ ئەوەی بزانیت بەناوی کێیە.' : `هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
+        {!plot ? <p className="tip">{named ? 'پەنجە بنێ بە هەر زەوییەکدا بۆ ئەوەی بزانیت بەناوی کێیە.' : group === 'unsure' ? UNSURE : `هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
           <>
             <div className="who">
               <span className="num"><small>زەوی</small><b>{plot}</b></span>
               <span>
-                <strong>{person?.name ?? (named ? 'لەم لیستەدا بەناوی کەس نییە' : 'هێشتا ناوی بۆ دەرنەچووە')}</strong>
-                <em>{person ? `${ministries[person.m]}، ${name}` : name}</em>
+                {found.length ? found.map((p) => (
+                  <span key={`${p.l}-${p.serial}`} className="owner">
+                    <strong>{p.name}</strong>
+                    <em>{ministries[p.m]}{lists?.[p.l] ? ` · ${lists[p.l]}` : ''}</em>
+                  </span>
+                )) : (
+                  <>
+                    <strong>{named ? 'لەم لیستەدا بەناوی کەس نییە' : group === 'unsure' ? 'ناو دانەنراوە' : 'هێشتا ناوی بۆ دەرنەچووە'}</strong>
+                    <em>{name}</em>
+                  </>
+                )}
               </span>
               <button onClick={share}>{copied ? 'کۆپی کرا' : 'ناردن'}</button>
             </div>
+            {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ زیاتر لە کەسێک نووسراوە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
             {near.length > 0 && (
               <>
                 <h3>دراوسێکان</h3>
                 <div className="nearby">
                   {near.map((n) => (
-                    <button key={n} onClick={() => onChange(map, n)}><b>{n}</b><span>{owners.get(n)?.name ?? 'ناو نییە'}</span></button>
+                    <button key={n} onClick={() => onChange(map, n)}><b>{n}</b><span>{owners.get(n)?.map((p) => p.name).join('، ') ?? 'ناو نییە'}</span></button>
                   ))}
                 </div>
               </>

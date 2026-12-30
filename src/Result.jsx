@@ -3,7 +3,7 @@ import MiniMap from './MiniMap.jsx'
 import { COLORS } from './colors.js'
 import { isPreview, mapUrl } from './maps.js'
 
-export default function Result({ person, ministry, area, index, map }) {
+export default function Result({ person, ministry, area, index, map, list }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   // The preview has no /maps page, so it links to the live site.
@@ -12,7 +12,7 @@ export default function Result({ person, ministry, area, index, map }) {
   // const target = person.plot % 35 // used by the plot diagram below
 
   const copy = async () => {
-    const text = `${person.name}\n${ministry}\nکەرت: ${area}\nژمارەی زەوی: ${person.plot}\nزنجیرە: ${person.serial}`
+    const text = `${person.name}\n${ministry}\nکەرت: ${area}${list ? `\n${list}` : ''}\nژمارەی زەوی: ${person.plot}\nزنجیرە: ${person.serial}`
     try { await navigator.clipboard.writeText(text); setCopied(true) } catch { setCopied(false) }
   }
 
@@ -23,7 +23,8 @@ export default function Result({ person, ministry, area, index, map }) {
         <span className="who">
           <strong>{person.name}</strong>
           <span>{ministry}</span>
-          <em>{area}</em>
+          <em>{area}{list ? ` · ${list}` : ''}</em>
+          {person.shared && <span className="warn">⚠ ئەم ژمارە زەوییە لە لیستەکاندا بۆ کەسێکی تریش نووسراوە</span>}
         </span>
         <span className="chev" aria-hidden="true" />
       </button>
