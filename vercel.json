@@ -10,6 +10,11 @@
       ],
       "destination": "https://zawinama.basit.dev/:path*",
       "permanent": false
+    },
+    {
+      "source": "/suggest",
+      "destination": "/support",
+      "permanent": true
     }
   ],
   "headers": [
@@ -19,6 +24,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/map/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
         }
       ]
     }

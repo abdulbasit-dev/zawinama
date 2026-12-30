@@ -1,9 +1,13 @@
 import { useState } from 'react'
+import MiniMap from './MiniMap.jsx'
 import { COLORS } from './colors.js'
+import { isPreview, mapUrl } from './maps.js'
 
-export default function Result({ person, ministry, area, index }) {
+export default function Result({ person, ministry, area, index, map }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  // The preview has no /maps page, so it links to the live site.
+  const mapLink = isPreview ? { href: mapUrl(map, person.plot), target: '_blank', rel: 'noopener' } : { href: `/maps?map=${map}&plot=${person.plot}` }
   const color = COLORS[person.s % COLORS.length]
   // const target = person.plot % 35 // used by the plot diagram below
 
@@ -23,6 +27,7 @@ export default function Result({ person, ministry, area, index }) {
         </span>
         <span className="chev" aria-hidden="true" />
       </button>
+      {map > 0 && !open && <a className="onmap" {...mapLink}>بینینی زەوییەکە لەسەر نەخشە</a>}
       <div className="more" inert={!open}>
         <div>
           {/* Plot diagram hidden until real plot maps are available.
@@ -31,6 +36,7 @@ export default function Result({ person, ministry, area, index }) {
           </div>
           <p className="hint">وێنەکە هێماییە، شوێنی ڕاستەقینەی زەوییەکە نییە.</p>
           */}
+          {map > 0 && open && !isPreview && <MiniMap map={map} plot={person.plot} href={mapLink.href} />}
           <div className="meta">
             <span>زنجیرە {person.serial}</span>
             <button onClick={copy}>{copied ? 'کۆپی کرا' : 'کۆپیکردنی زانیارییەکان'}</button>
