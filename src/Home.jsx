@@ -91,7 +91,7 @@ export default function Home({ data, failed, load, nav, go }) {
 
         <ul>
           {hits?.slice(0, limit).map((p, i) => (
-            <Result key={`${p.l}-${p.s}-${p.serial}`} list={data.lists[p.l]} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
+            <Result key={`${p.l}-${p.s}-${p.serial}`} index={i} person={p} ministry={data.ministries[p.m]} area={data.areas[p.s]} map={mapNumber(data.areas[p.s])} />
           ))}
         </ul>
         {hits && limit < hits.length && <button className="again" onClick={() => setLimit(limit + PAGE)}>ناوی زیاتر پیشان بدە</button>}

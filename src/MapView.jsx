@@ -19,7 +19,7 @@ const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا �
 
 export default function MapView({ data, nav }) {
   const [{ map, plot }, setShown] = useState(fromUrl)
-  const { people, areas, lists, ministries = [] } = data ?? {}
+  const { people, areas, ministries = [] } = data ?? {}
   const onChange = useCallback((map, plot) => {
     history.replaceState(null, '', `?map=${map}${plot ? `&plot=${plot}` : ''}`)
     setShown({ map, plot })
@@ -195,7 +195,7 @@ export default function MapView({ data, nav }) {
                 {found.length ? found.map((p) => (
                   <span key={`${p.l}-${p.serial}`} className="owner">
                     <strong>{p.name}</strong>
-                    <em>{ministries[p.m]}{lists?.[p.l] ? ` · ${lists[p.l]}` : ''}{found.length > 1 && p.l === 2 ? ' (نوێتر)' : ''}</em>
+                    <em>{ministries[p.m]}{found.length > 1 && p.l === 2 ? ' (نوێتر)' : ''}</em>
                   </span>
                 )) : (
                   <>
@@ -206,7 +206,7 @@ export default function MapView({ data, nav }) {
               </span>
               <button onClick={share}>{copied ? 'کۆپی کرا' : 'ناردن'}</button>
             </div>
-            {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ دوو کەس نووسراوە. قۆناغی چوارەم نوێترە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
+            {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ دوو کەس نووسراوە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
           </>
         )}
         {plot > 0 && <p className="fine">شوێنەکە لە نەخشەی کەرتەکەوە وەرگیراوە. بۆ دڵنیابوون سەردانی شارەوانی بکە.</p>}

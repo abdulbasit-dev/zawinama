@@ -3,7 +3,7 @@ import MiniMap from './MiniMap.jsx'
 import { COLORS } from './colors.js'
 import { isPreview, mapUrl } from './maps.js'
 
-export default function Result({ person, ministry, area, index, map, list }) {
+export default function Result({ person, ministry, area, index, map }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   // The preview has no /maps page, so it links to the live site.
@@ -12,7 +12,7 @@ export default function Result({ person, ministry, area, index, map, list }) {
   // const target = person.plot % 35 // used by the plot diagram below
 
   const copy = async () => {
-    const text = `${person.name}\n${ministry}\nکەرت: ${area}${list ? `\n${list}` : ''}\nژمارەی زەوی: ${person.plot}\nزنجیرە: ${person.serial}`
+    const text = `${person.name}\n${ministry}\nکەرت: ${area}\nژمارەی زەوی: ${person.plot}\nزنجیرە: ${person.serial}`
     try { await navigator.clipboard.writeText(text); setCopied(true) } catch { setCopied(false) }
   }
 
@@ -23,8 +23,8 @@ export default function Result({ person, ministry, area, index, map, list }) {
         <span className="who">
           <strong>{person.name}</strong>
           <span>{ministry}</span>
-          <em>{area}{list ? ` · ${list}` : ''}</em>
-          {person.shared && <span className="warn">{person.l === 2 ? '⚠ ئەم زەوییە لە وەجبەی دووەمیشدا بۆ کەسێکی تر نووسراوە. قۆناغی چوارەم نوێترە.' : '⚠ لە لیستی نوێتردا (قۆناغی چوارەم) ئەم زەوییە بۆ کەسێکی تر نووسراوە.'}</span>}
+          <em>{area}</em>
+          {person.shared && <span className="warn">{person.l === 2 ? '⚠ ئەم زەوییە لە لیستێکی کۆنتریشدا بۆ کەسێکی تر نووسراوە.' : '⚠ لە لیستێکی نوێتردا ئەم زەوییە بۆ کەسێکی تر نووسراوە.'}</span>}
         </span>
         <span className="chev" aria-hidden="true" />
       </button>
