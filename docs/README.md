@@ -17,7 +17,7 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 | lists/11-shamamk.pdf | Shamamk (Erbil) | 1,757 | 9 | شەمامک |
 | lists/12-rizgari.pdf | Rizgari (Erbil), 19 repeated rows left off | 1,741 | 10 | ڕزگاری |
 | lists/13-sulaymaniyah-phase-1.pdf | Sulaymaniyah, phase one. Plots are codes (`SZ6-1074`) | 17,827 | 11 | سۆتکە، فەرمانبەران، لاوان |
-| lists/14-khabat.pdf | Khabat municipality (Erbil), 1,402 names. **Not on the site yet** | — | — | — |
+| lists/14-khabat.pdf | Khabat municipality (Erbil), 1 repeated row left off | 1,402 | 12 | خەبات |
 
 `data.g` gives the governorate of each area in `data.s`: 0 Erbil, 1 Sulaymaniyah. Lists 11–13 were published as raw files at github.com/RoshnaOmer/krg-land-finder. The Shamamk font maps joined letters wrongly, so it has to be decoded by glyph number.
 
