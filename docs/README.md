@@ -14,6 +14,11 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 | lists/08-phase-7-jazhnikan.pdf | Phase seven | 3,161 | 6 | جەژنیکان - ابابکر |
 | lists/09-phase-8-zhena-shakholan.pdf | Phase eight (one row marked to be crossed out is left off) | 8,609 | 7 | ژێنە، شاخۆڵان |
 | lists/10-ankawa.pdf | Ankawa employees | 1,148 | 8 | بەرحوشتر |
+| lists/11-shamamk.pdf | Shamamk (Erbil) | 1,757 | 9 | شەمامک |
+| lists/12-rizgari.pdf | Rizgari (Erbil), 19 repeated rows left off | 1,741 | 10 | ڕزگاری |
+| lists/13-sulaymaniyah-phase-1.pdf | Sulaymaniyah, phase one. Plots are codes (`SZ6-1074`) | 17,827 | 11 | سۆتکە، فەرمانبەران، لاوان |
+
+`data.g` gives the governorate of each area in `data.s`: 0 Erbil, 1 Sulaymaniyah. Lists 11–13 were published as raw files at github.com/RoshnaOmer/krg-land-finder. The Shamamk font maps joined letters wrongly, so it has to be decoded by glyph number.
 
 | Map file | Folder | Area |
 |---|---|---|
@@ -26,8 +31,8 @@ The originals behind `public/data.json` and `public/map/`. **The files in `lists
 
 ## Adding a new list or map
 
-1. Save the file here with the next number (`11-...`).
-2. Append rows to `public/data.json` as `[serial, name, ministry, plot, area, l]`; add the list name to `l` if it is new.
+1. Save the file here with the next number (`14-...`).
+2. Append rows to `public/data.json` as `[serial, name, ministry, plot, area, l]`; add the list name to `l` if it is new, and add the governorate of any new area to `g`.
 3. Check the names against the PDF pages: several of these PDFs use fonts that lose or split letters.
 4. Never publish lottery codes, spouse names or marital status.
 5. For a map, add tiles and `plots.json` under `public/map/N/` and an entry in `src/maps.js`.

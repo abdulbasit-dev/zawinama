@@ -19,7 +19,7 @@ export default function Result({ person, ministry, area, index, map, list }) {
   return (
     <li className={open ? 'result open' : 'result'} style={{ '--c': color, animationDelay: `${(index % 24) * 45}ms` }}>
       <button className="row" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="stake"><small>زەوی</small><b>{person.plot}</b></span>
+        <span className="stake"><small>زەوی</small><b className={String(person.plot).length > 5 ? 'code' : undefined} dir="ltr">{person.plot}</b></span>
         <span className="who">
           <strong>{person.name}</strong>
           <span>{ministry}</span>

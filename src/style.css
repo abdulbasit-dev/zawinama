@@ -29,7 +29,7 @@ ul{list-style:none;display:grid;gap:10px}
 @keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.97)}}
 .row{display:flex;width:100%;gap:14px;align-items:stretch;background:none;border:0;text-align:start}
 .stake{display:grid;place-content:center;text-align:center;min-width:88px;background:var(--c);padding:10px 6px}
-.stake b{font-size:1.45rem;line-height:1.2}.stake small{font-size:.75rem}
+.stake b{font-size:1.45rem;line-height:1.2}.stake b.code{font-size:.95rem;white-space:nowrap}.stake small{font-size:.75rem}
 .who{flex:1;display:grid;padding:10px 0}.who strong{font-size:1.08rem}.who span{color:var(--mute);font-size:.9rem}.who em{font-style:normal;font-size:.9rem}
 .chev{align-self:center;margin-inline-end:16px;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}
 .open .chev{transform:rotate(225deg)}
@@ -136,3 +136,4 @@ header.slim>.nav{position:static;width:100%}
 .legend i{width:14px;height:14px;border-radius:4px;background:#4ade00}
 .whole{display:grid;place-items:center;width:34px;height:34px;background:#fff;cursor:pointer;padding:0}
 .whole svg{width:18px;height:18px;fill:none;stroke:#14292e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cities{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;padding:4px;border-radius:14px;background:var(--paper)}.cities button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--deep);font:inherit;font-weight:700}.cities button[aria-pressed=true]{background:var(--deep);color:#fff}
