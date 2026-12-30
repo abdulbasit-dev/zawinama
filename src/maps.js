@@ -1,15 +1,15 @@
 // Plot maps. Coordinates in plots.json are pixels of the full-size drawing, cut into 512px tiles (levels 0-5).
 export const TILE = 512
 export const areaName = (n) => `گرد عرق ${n}`
-// group: whose names are published. 'unsure' = the list has سەیدان A and B, and it is not confirmed which one this drawing is.
+// group: 'named' once the names are loaded, 'none' while waiting for them.
 // gap: how close two outlines must be to count as neighbours on that drawing.
 export const MAPS = [
   { id: 1, name: areaName(1), group: 'named', gap: 16 },
   { id: 2, name: areaName(2), group: 'named', gap: 16 },
   { id: 4, name: 'خەرابەدراو', group: 'named', gap: 8 },
   { id: 6, name: 'دارەبەن', group: 'named', gap: 8 },
-  { id: 3, name: 'دارەتوو', group: 'none' },
-  { id: 5, name: 'سەیدان ٢', group: 'unsure' },
+  { id: 3, name: 'دارەتوو', group: 'named', gap: 14 },
+  { id: 5, name: 'سەیدان B', group: 'named', gap: 8 },
 ]
 // The map that carries the names of this area, or 0.
 export const mapNumber = (area) => MAPS.find((m) => m.group === 'named' && m.name === area)?.id ?? 0

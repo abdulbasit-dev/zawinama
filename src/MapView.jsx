@@ -14,8 +14,7 @@ const fromUrl = () => {
   return { map: MAPS.some((m) => m.id === map) ? map : 1, plot: Number(q.get('plot')) || 0 }
 }
 
-const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا ناوەکان بار نەکراون، بەو نزیکانە ئەپلۆد دەکرێن'], ['unsure', 'پشتڕاست نەکراوە']]
-const UNSURE = 'ناوەکانی سەیدان A و B دەرچوون، بەڵام هێشتا دڵنیا نین ئەم نەخشەیە هی کامیانە. بۆیە ناویان لەسەری دانەنراوە.'
+const GROUPS = [['named', 'ناویان دەرچووە'], ['none', 'هێشتا ناوەکان بار نەکراون، بەو نزیکانە ئەپلۆد دەکرێن']]
 
 export default function MapView({ data, nav }) {
   const [{ map, plot }, setShown] = useState(fromUrl)
@@ -140,7 +139,7 @@ export default function MapView({ data, nav }) {
         </form>
       </div>
       <div className="picker">
-        {GROUPS.map(([id, label]) => (
+        {GROUPS.filter(([id]) => MAPS.some((m) => m.group === id)).map(([id, label]) => (
           <div key={id} role="group" aria-label={label}>
             <span>{label}</span>
             {MAPS.filter((m) => m.group === id).map((m) => <button key={m.id} aria-pressed={map === m.id} onClick={() => onChange(m.id, 0)}>{m.name}</button>)}
@@ -151,7 +150,7 @@ export default function MapView({ data, nav }) {
       {!drawing && <p className="loading">{failed ? 'نەخشەکە بارنەبوو. ئینتەرنێتەکەت بپشکنە.' : 'نەخشەکە بار دەبێت…'}</p>}
       {missing && <p className="toast" role="status">زەوی {missing} لەسەر ئەم نەخشەیە نەدۆزرایەوە</p>}
       <div className="sheet" aria-live="polite">
-        {!plot ? <p className="tip">{named ? 'پەنجە بنێ بە هەر زەوییەکدا بۆ ئەوەی بزانیت بەناوی کێیە.' : group === 'unsure' ? UNSURE : `هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
+        {!plot ? <p className="tip">{named ? 'پەنجە بنێ بە هەر زەوییەکدا بۆ ئەوەی بزانیت بەناوی کێیە.' : `هێشتا ناوەکانی ${name} بڵاونەکراونەتەوە. دەتوانیت بە ژمارەی زەوی بگەڕێیت.`}</p> : (
           <>
             <div className="who">
               <span className="num"><small>زەوی</small><b>{plot}</b></span>
@@ -163,7 +162,7 @@ export default function MapView({ data, nav }) {
                   </span>
                 )) : (
                   <>
-                    <strong>{named ? 'لەم لیستەدا بەناوی کەس نییە' : group === 'unsure' ? 'ناو دانەنراوە' : 'هێشتا ناوی بۆ دەرنەچووە'}</strong>
+                    <strong>{named ? 'لەم لیستەدا بەناوی کەس نییە' : 'هێشتا ناوی بۆ دەرنەچووە'}</strong>
                     <em>{name}</em>
                   </>
                 )}
