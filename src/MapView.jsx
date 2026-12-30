@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { MAPS, areaName, inside, loadMap, mapNumber, mapUrl, neighbours } from './maps.js'
+import { MAPS, areaName, inside, loadMap, mapNumber, mapUrl } from './maps.js'
 import { search } from './search.js'
 
 const at = ([x, y]) => L.latLng(-y / 32, x / 32) // level 5 is one screen pixel per drawing pixel
@@ -33,7 +33,7 @@ export default function MapView({ data, nav }) {
   const [missing, setMissing] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const { name, group, gap } = MAPS.find((m) => m.id === map)
+  const { name, group } = MAPS.find((m) => m.id === map)
   const named = group === 'named'
   // plot -> everyone the lists give it to
   const owners = useMemo(() => {
@@ -42,7 +42,6 @@ export default function MapView({ data, nav }) {
     if (named) people?.forEach((p) => p.s === area && (out.get(p.plot)?.push(p) ?? out.set(p.plot, [p])))
     return out
   }, [people, areas, name, named])
-  const near = useMemo(() => (named && drawing && plot ? neighbours(drawing.plots, plot, gap) : []), [named, drawing, plot, gap])
   const found = owners.get(plot) ?? []
   const person = found[0]
 
@@ -118,7 +117,6 @@ export default function MapView({ data, nav }) {
     setCopied(false)
     const spot = drawing.plots.get(plot)
     if (!spot) return
-    near.forEach((n) => L.polygon(shape(drawing.plots.get(n).pts), { className: 'near', interactive: false }).addTo(marks.current))
     L.polygon(shape(spot.pts), { className: 'mine', interactive: false }).addTo(marks.current)
     L.marker(at(spot.c), { interactive: false, icon: L.divIcon({ className: 'pin', html: `<i></i><b>${plot}</b>`, iconSize: [0, 0] }) }).addTo(marks.current)
     const zoom = 5
@@ -130,7 +128,7 @@ export default function MapView({ data, nav }) {
       const timer = setTimeout(() => m.flyTo(centre, zoom, { duration: m.getZoom() > 3 ? 0.9 : 2.2 }), 450)
       return () => clearTimeout(timer)
     }
-  }, [drawing, plot, near])
+  }, [drawing, plot])
 
   const digits = typed.trim().replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15)
   const isNumber = /^\d+$/.test(digits)
@@ -209,16 +207,6 @@ export default function MapView({ data, nav }) {
               <button onClick={share}>{copied ? 'کۆپی کرا' : 'ناردن'}</button>
             </div>
             {found.length > 1 && <p className="warn">⚠ لە لیستە فەرمییەکاندا ئەم زەوییە بۆ دوو کەس نووسراوە. قۆناغی چوارەم نوێترە. تکایە لە شارەوانی دڵنیا ببەرەوە.</p>}
-            {near.length > 0 && (
-              <>
-                <h3>دراوسێکان</h3>
-                <div className="nearby">
-                  {near.map((n) => (
-                    <button key={n} onClick={() => onChange(map, n)}><b>{n}</b><span>{owners.get(n)?.map((p) => p.name).join('، ') ?? 'ناو نییە'}</span></button>
-                  ))}
-                </div>
-              </>
-            )}
           </>
         )}
         {plot > 0 && <p className="fine">شوێنەکە لە نەخشەی کەرتەکەوە وەرگیراوە. بۆ دڵنیابوون سەردانی شارەوانی بکە.</p>}

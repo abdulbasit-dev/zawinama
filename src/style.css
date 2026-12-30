@@ -101,7 +101,6 @@ header.slim::after{display:none}
 .found b{font-size:.8rem;color:var(--mute)}.found p{padding:12px 14px}
 .canvas{flex:1;min-height:0;background:#fff!important;font-family:Vazirmatn,sans-serif;z-index:0}
 .canvas path.mine{fill:#e11d48;fill-opacity:.62;stroke:#e11d48;stroke-width:4;animation:glow 1.2s ease-in-out infinite}
-.canvas path.near{fill:#2563eb;fill-opacity:.14;stroke:#2563eb;stroke-width:2}
 .pin i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:3px solid #e11d48;animation:ping 1.6s ease-out infinite}
 .pin b{position:absolute;bottom:34px;left:0;transform:translateX(-50%);background:#e11d48;color:#fff;border-radius:10px;padding:0 12px;font-size:1.05rem;box-shadow:0 6px 16px #0005;animation:bob 1.6s ease-in-out infinite}
 .pin b::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#e11d48}
@@ -115,10 +114,6 @@ header.slim::after{display:none}
 .sheet .num b{font-size:1.35rem}.sheet .num small{font-size:.7rem}
 .sheet .who>span:nth-child(2){flex:1;display:grid;color:var(--ink);font-size:1rem}.sheet .who em{font-style:normal;color:var(--mute);font-size:.85rem}
 .sheet .who>button{background:var(--deep);color:#fff;border:0;border-radius:10px;padding:8px 16px}
-.sheet h3{font-size:.85rem;color:var(--mute);margin-top:10px}
-.nearby{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.nearby button{flex:none;display:grid;text-align:start;max-width:190px;border:2px solid #cfdcf8;border-radius:12px;background:#f5f8ff;padding:4px 12px}
-.nearby span{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tip{font-weight:700}.fine{font-size:.72rem;color:var(--mute);margin-top:6px}
 @media(min-width:640px){
 .mini{height:230px}

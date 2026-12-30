@@ -2,14 +2,13 @@
 export const TILE = 512
 export const areaName = (n) => `گرد عرق ${n}`
 // group: 'named' once the names are loaded, 'none' while waiting for them.
-// gap: how close two outlines must be to count as neighbours on that drawing.
 export const MAPS = [
-  { id: 1, name: areaName(1), group: 'named', gap: 16 },
-  { id: 2, name: areaName(2), group: 'named', gap: 16 },
-  { id: 4, name: 'خەرابەدراو', group: 'named', gap: 8 },
-  { id: 6, name: 'دارەبەن', group: 'named', gap: 8 },
-  { id: 3, name: 'دارەتوو', group: 'named', gap: 14 },
-  { id: 5, name: 'سەیدان B', group: 'named', gap: 8 },
+  { id: 1, name: areaName(1), group: 'named' },
+  { id: 2, name: areaName(2), group: 'named' },
+  { id: 4, name: 'خەرابەدراو', group: 'named' },
+  { id: 6, name: 'دارەبەن', group: 'named' },
+  { id: 3, name: 'دارەتوو', group: 'named' },
+  { id: 5, name: 'سەیدان B', group: 'named' },
 ]
 // The map that carries the names of this area, or 0.
 export const mapNumber = (area) => MAPS.find((m) => m.group === 'named' && m.name === area)?.id ?? 0
@@ -40,28 +39,4 @@ export function inside([x, y], pts) {
     if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit
   }
   return hit
-}
-
-const toSegment = ([x, y], [ax, ay], [bx, by]) => {
-  const dx = bx - ax, dy = by - ay
-  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
-  return Math.hypot(x - ax - t * dx, y - ay - t * dy)
-}
-
-// Plots that share a side: two or more corners (or edge midpoints) within a boundary line's width.
-const samples = (pts) => pts.flatMap((p, i) => {
-  const q = pts[(i + 1) % pts.length]
-  return [0, 0.25, 0.5, 0.75].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t])
-})
-const touching = (a, b, gap) => samples(a).filter((p) => b.some((s, i) => toSegment(p, s, b[(i + 1) % b.length]) < gap)).length
-
-export function neighbours(plots, plot, gap) {
-  const me = plots.get(plot)
-  if (!me) return []
-  const out = []
-  for (const [n, p] of plots) {
-    if (n === plot || Math.hypot(p.c[0] - me.c[0], p.c[1] - me.c[1]) > 320) continue
-    if (touching(me.pts, p.pts, gap) >= 3 || touching(p.pts, me.pts, gap) >= 3) out.push(n)
-  }
-  return out.sort((a, b) => a - b)
 }
