@@ -22,7 +22,7 @@ export default function App() {
   }
   useEffect(load, [])
 
-  if (page === 'support') return <Support nav={<Nav page={page} go={go} />} />
+  if (page === 'support') return <Support nav={<Nav page={page} go={go} />} go={go} />
   if (page === 'maps') {
     const nav = <Nav page={page} go={go} />
     if (isPreview)
